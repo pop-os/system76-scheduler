@@ -2,44 +2,49 @@
 name = "system76-scheduler"
 description = "Linux service that manages process priorities and CFS scheduler latencies for improved responsiveness on the desktop"
 repository = "https://github.com/pop-os/system76-scheduler"
-version = "2.0.2"
-edition = "2021"
+version = "2.1.0"
+edition = "2024"
 license = "MPL-2.0"
 publish = false
 
 [dependencies]
-anyhow = "1.0.70"
-futures = "0.3.28"
-libc = "0.2.141"
-num_cpus = "1.15.0"
-serde = { version = "1.0.160", features = ["derive"] }
-serde_repr = "0.1.12"
-thiserror = "1.0.40"
-upower_dbus = "0.3.2"
-zbus = { version = "3.11.1", default-features = false, features = ["tokio"] }
-zvariant = "3.12.0"
-tracing = "0.1.37"
+anyhow = "1.0.105"
+futures = "0.3.34"
+libc = "0.2.191"
+num_cpus = "1.17.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_repr = "0.1.21"
+thiserror = "2"
+upower-zbus = "1.0.0"
+zbus = { version = "6.7.0", default-features = false, features = [
+    "tokio",
+    "proxy",
+    "service",
+    "object-manager",
+    "tracing",
+] }
+tracing = "0.1.45"
 concat-in-place = "1.1.0"
-itoa = "1.0.6"
+itoa = "1.0.19"
 fomat-macros = "0.3.2"
 ioprio = "0.2.0"
-compact_str = { version = "0.7.0", features = ["serde"] }
+compact_str = { version = "0.10.0", features = ["serde"] }
 execsnoop = { path = "../execsnoop" }
-clap = { version = "4.2.2", features = ["cargo"] }
+clap = { version = "4.6.10", features = ["cargo"] }
 system76-scheduler-config = { path = "../config" }
-aho-corasick = "0.7.20"
-memchr = "2.5.0"
-bstr = "1.4.0"
-atoi = "2.0.0"
-system76-scheduler-pipewire = { path = "../pipewire"}
-pipewire = "0.10.0"
-qcell = "0.5.3"
-futures-lite = "1.13.0"
+aho-corasick = "1.1.5"
+memchr = "2.8.4"
+bstr = "1.14.0"
+atoi = "3.1.1"
+system76-scheduler-pipewire = { path = "../pipewire" }
+pipewire = "0.10.1"
+qcell = "0.5.5"
+futures-lite = "2.7.0"
 
 [dependencies.tracing-subscriber]
-version = "0.3.16"
+version = "0.3.24"
 features = ["env-filter"]
 
 [dependencies.tokio]
-version = "1.27.0"
-features = ["macros", "process", "rt", "sync", "time"]
+version = "1.54.2"
+features = ["io-util", "macros", "process", "rt", "sync", "time"]

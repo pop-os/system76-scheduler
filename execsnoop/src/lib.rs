@@ -124,7 +124,8 @@ impl ProcessIterator {
 
         let exe = std::fs::read_link(&self.path).ok()?;
         self.cmd_buffer.clear();
-        self.cmd_buffer.extend_from_slice(exe.as_os_str().as_bytes());
+        self.cmd_buffer
+            .extend_from_slice(exe.as_os_str().as_bytes());
 
         // A script runs as its interpreter, but the kernel names the process after the script,
         // like the path given to execve that execsnoop reported: find that path in the arguments.
@@ -136,11 +137,10 @@ impl ProcessIterator {
             if File::open(&self.path)
                 .and_then(|mut file| file.read_to_end(&mut self.stat))
                 .is_ok()
+                && let Some(path) = executed(&self.stat, &self.name_buffer)
             {
-                if let Some(path) = executed(&self.stat, &self.name_buffer) {
-                    self.cmd_buffer.clear();
-                    self.cmd_buffer.extend_from_slice(path);
-                }
+                self.cmd_buffer.clear();
+                self.cmd_buffer.extend_from_slice(path);
             }
         }
 
@@ -380,7 +380,10 @@ mod tests {
             );
         }
 
-        let mut child = std::process::Command::new("sleep").arg("1").spawn().unwrap();
+        let mut child = std::process::Command::new("sleep")
+            .arg("1")
+            .spawn()
+            .unwrap();
 
         let found = std::iter::from_fn(|| watcher.next().map(|process| process.pid))
             .take(1000)

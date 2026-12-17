@@ -3,11 +3,10 @@
 
 use std::sync::Arc;
 
-use crate::kdl::NodeExt;
-use crate::scheduler::{Assignments, Condition, Config, MatchCondition, Profile};
-use crate::{
-    kdl::EntryExt,
-    scheduler::{IoClass, Niceness, SchedPolicy, SchedPriority},
+use crate::kdl::{EntryExt, NodeExt};
+use crate::scheduler::{
+    Assignments, Condition, Config, IoClass, MatchCondition, Niceness, Profile, SchedPolicy,
+    SchedPriority,
 };
 use kdl::{KdlEntry, KdlIdentifier, KdlNode};
 
@@ -262,7 +261,7 @@ impl Profile {
     pub fn parse_nice(&mut self, entry: &KdlEntry) {
         let Some(niceness) = entry.as_i8() else {
             tracing::error!("expects number between -20 and 19");
-            return
+            return;
         };
 
         self.nice = Some(Niceness::from(niceness));
@@ -274,12 +273,12 @@ impl Profile {
         if let Some(policy) = entry.ty().map(KdlIdentifier::value) {
             let Ok(policy) = policy.parse::<SchedPolicy>() else {
                 tracing::error!("unknown sched policy");
-                return
+                return;
             };
 
             let Some(priority) = entry.as_u8() else {
                 tracing::error!("expected priority assignment between 1-99");
-                return
+                return;
             };
 
             self.sched_policy = policy;
@@ -290,7 +289,7 @@ impl Profile {
 
         let Some(policy) = entry.parse_to::<SchedPolicy>() else {
             tracing::error!("expected one of: batch deadline fifo idle other rr");
-            return
+            return;
         };
 
         self.sched_policy = policy;

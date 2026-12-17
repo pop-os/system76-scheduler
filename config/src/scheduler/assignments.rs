@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 use super::Profile;
-use std::{
-    collections::{BTreeMap, BTreeSet, HashMap},
-    sync::Arc,
-};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::Arc;
 use wildmatch::WildMatch;
 
 /// Conditional assignment

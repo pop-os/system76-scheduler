@@ -1,17 +1,17 @@
 [package]
 name = "system76-scheduler-config"
-version = "2.0.2"
-edition = "2021"
+version = "2.1.0"
+edition = "2024"
 
 [dependencies]
-compact_str = { version = "0.7.0", features = ["serde"]}
+compact_str = { version = "0.10.0", features = ["serde"] }
 concat-in-place = "1.1.0"
-tracing = "0.1.37"
+tracing = "0.1.45"
 fomat-macros = "0.3.2"
-const_format = "0.2.30"
-kdl = "4.6.0"
-generator = "0.8.3"
-wildmatch = "2.1.1"
+const_format = "0.2.37"
+kdl = { version = "6.7.1", features = ["v1-fallback"] }
+generator = "0.8.15"
+wildmatch = "2.7.0"
 ioprio = "0.2.0"
-memchr = "2.5.0"
-libc = "0.2.141"
+memchr = "2.8.4"
+libc = "0.2.191"

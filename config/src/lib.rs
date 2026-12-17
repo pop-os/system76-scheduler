@@ -15,10 +15,8 @@ mod parser;
 /// Process scheduler configurations
 pub mod scheduler;
 
-use std::{
-    fs::File,
-    io::{self, Read},
-};
+use std::fs::File;
+use std::io::{self, Read};
 
 const DISTRIBUTION_PATH: &str = "/usr/share/system76-scheduler/";
 const SYSTEM_CONF_PATH: &str = "/etc/system76-scheduler/";
@@ -51,10 +49,10 @@ pub fn configuration_files(
         for directory in paths {
             if let Ok(dir) = std::fs::read_dir(directory) {
                 for entry in dir.filter_map(Result::ok) {
-                    if let Some(file_name) = entry.file_name().to_str() {
-                        if file_name.ends_with(extension) {
-                            scope.yield_([directory, "/", file_name].concat());
-                        }
+                    if let Some(file_name) = entry.file_name().to_str()
+                        && file_name.ends_with(extension)
+                    {
+                        scope.yield_([directory, "/", file_name].concat());
                     }
                 }
             }

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use crate::kdl::NodeExt;
 use crate::scheduler::ForegroundAssignments;
-use crate::{configuration_files, Config, DISTRIBUTION_PATH, SYSTEM_CONF_PATH};
+use crate::{Config, DISTRIBUTION_PATH, SYSTEM_CONF_PATH, configuration_files};
 use ::kdl::KdlDocument;
 use const_format::concatcp;
 
@@ -67,18 +67,7 @@ fn read_main(buffer: &mut String) -> Config {
     let document = match buffer.parse::<KdlDocument>() {
         Ok(document) => document,
         Err(why) => {
-            let offset = why.span.offset();
-
-            let mut line_number = 1;
-
-            let mut buffer = &buffer.as_bytes()[..offset];
-
-            while let Some(pos) = memchr::memchr(b'\n', buffer) {
-                line_number += 1;
-                buffer = &buffer[pos + 1..];
-            }
-
-            tracing::error!("parsing error on line {}: {}", line_number, why);
+            tracing::error!("parsing error: {}", why);
             return config;
         }
     };

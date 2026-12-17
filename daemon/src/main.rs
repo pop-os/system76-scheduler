@@ -5,7 +5,6 @@
 
 //! System76 Scheduler
 
-#[macro_use]
 extern crate zbus;
 
 use qcell::LCellOwner;
@@ -24,8 +23,9 @@ use clap::ArgMatches;
 use dbus::{CpuMode, Server};
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc::Sender;
-use upower_dbus::UPowerProxy;
-use zbus::{Connection, PropertyStream};
+use upower_zbus::UPowerProxy;
+use zbus::Connection;
+use zbus::proxy::PropertyStream;
 
 use crate::utils::Buffer;
 
@@ -63,7 +63,9 @@ fn main() -> anyhow::Result<()> {
         let main = async {
             let future = async {
                 if std::env::var_os("RUST_LOG").is_none() {
-                    std::env::set_var("RUST_LOG", "info");
+                    unsafe {
+                        std::env::set_var("RUST_LOG", "info");
+                    }
                 }
 
                 tracing_subscriber::fmt()
@@ -220,10 +222,10 @@ async fn daemon(
     connection.request_name("com.system76.Scheduler").await?;
 
     // Start service after system uptime is above 10 seconds
-    if let Some(uptime) = uptime() {
-        if uptime < 10 {
-            std::thread::sleep(std::time::Duration::from_secs(10 - uptime));
-        }
+    if let Some(uptime) = uptime()
+        && uptime < 10
+    {
+        std::thread::sleep(std::time::Duration::from_secs(10 - uptime));
     }
 
     while let Some(event) = rx.recv().await {

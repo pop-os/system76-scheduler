@@ -1,3 +1,9 @@
+system76-scheduler (2.1.0) resolute; urgency=medium
+
+  * https://github.com/pop-os/system76-scheduler/releases/tag/2.1.0 
+
+ -- Michael Murphy <michael@mmurphy.dev>  Thu, 17 Dec 2026 19:01:31 +0100
+
 system76-scheduler (2.0.0) jammy; urgency=medium
 
   * https://github.com/pop-os/system76-scheduler/releases/tag/2.0.0

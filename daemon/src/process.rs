@@ -1,16 +1,13 @@
-use crate::{service::OwnedPriority, utils::Buffer};
+use crate::service::OwnedPriority;
+use crate::utils::Buffer;
 use bstr::ByteSlice;
 use concat_in_place::strcat;
 use qcell::{LCell, LCellOwner};
-use std::{
-    collections::{
-        hash_map::{DefaultHasher, Entry},
-        HashMap, HashSet,
-    },
-    hash::{Hash, Hasher},
-    path::Path,
-    sync::{Arc, Weak},
-};
+use std::collections::hash_map::{DefaultHasher, Entry};
+use std::collections::{HashMap, HashSet};
+use std::hash::{Hash, Hasher};
+use std::path::Path;
+use std::sync::{Arc, Weak};
 
 #[derive(Default)]
 pub struct Process<'owner> {

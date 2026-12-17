@@ -73,7 +73,7 @@ pub fn parse(nodes: &[KdlNode]) -> impl Iterator<Item = (&str, Profile)> {
                 "latency" =>
                 {
                     #[allow(clippy::cast_sign_loss)]
-                    if let Some(value) = entry.value().as_i64() {
+                    if let Some(value) = entry.value().as_integer() {
                         config.latency = value as u64;
                     }
                 }
@@ -81,13 +81,13 @@ pub fn parse(nodes: &[KdlNode]) -> impl Iterator<Item = (&str, Profile)> {
                 "nr-latency" =>
                 {
                     #[allow(clippy::cast_sign_loss)]
-                    if let Some(value) = entry.value().as_i64() {
+                    if let Some(value) = entry.value().as_integer() {
                         config.nr_latency = value as u64;
                     }
                 }
 
                 "wakeup-granularity" => {
-                    if let Some(value) = entry.value().as_f64() {
+                    if let Some(value) = entry.value().as_float() {
                         config.wakeup_granularity = value;
                     }
                 }
@@ -95,7 +95,7 @@ pub fn parse(nodes: &[KdlNode]) -> impl Iterator<Item = (&str, Profile)> {
                 "bandwidth-size" =>
                 {
                     #[allow(clippy::cast_sign_loss)]
-                    if let Some(value) = entry.value().as_i64() {
+                    if let Some(value) = entry.value().as_integer() {
                         config.bandwidth_size = value as u64;
                     }
                 }

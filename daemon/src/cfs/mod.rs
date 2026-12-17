@@ -4,7 +4,7 @@
 pub mod paths;
 
 use crate::config::cfs::Profile;
-use paths::{SchedPaths, BANDWIDTH_SIZE_PATH};
+use paths::{BANDWIDTH_SIZE_PATH, SchedPaths};
 use std::fmt::Display;
 use std::io::Write;
 use std::{fs, io};

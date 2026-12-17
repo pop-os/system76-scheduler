@@ -7,7 +7,8 @@ pub use assignments::{Assignments, Condition, MatchCondition};
 mod profile;
 pub use profile::Profile;
 
-use std::{borrow::Cow, str::FromStr};
+use std::borrow::Cow;
+use std::str::FromStr;
 
 /// Process scheduling configuration
 pub struct Config {
@@ -126,7 +127,7 @@ impl Niceness {
 
 impl From<i8> for Niceness {
     fn from(level: i8) -> Self {
-        Self(level.min(19).max(-20))
+        Self(level.clamp(-20, 19))
     }
 }
 
@@ -208,6 +209,6 @@ impl SchedPriority {
 
 impl From<u8> for SchedPriority {
     fn from(level: u8) -> Self {
-        Self(level.min(99).max(1))
+        Self(level.clamp(1, 99))
     }
 }

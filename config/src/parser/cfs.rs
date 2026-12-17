@@ -1,4 +1,5 @@
-use crate::{cfs::Config, kdl::NodeExt};
+use crate::cfs::Config;
+use crate::kdl::NodeExt;
 use kdl::KdlNode;
 
 impl Config {

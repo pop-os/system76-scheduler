@@ -23,15 +23,15 @@ pub trait NodeExt {
 
 impl NodeExt for KdlNode {
     fn enabled(&self) -> Option<bool> {
-        self.get("enable")?.value().as_bool()
+        self.get("enable")?.as_bool()
     }
 
     fn get_bool(&self, index: impl Into<NodeKey>) -> Option<bool> {
-        self.get(index)?.value().as_bool()
+        self.get(index)?.as_bool()
     }
 
     fn get_u16(&self, index: impl Into<NodeKey>) -> Option<u16> {
-        u16::try_from(self.get(index)?.value().as_i64()?).ok()
+        u16::try_from(self.get(index)?.as_integer()?).ok()
     }
 }
 
@@ -51,11 +51,15 @@ pub trait EntryExt {
 
 impl EntryExt for KdlEntry {
     fn as_i8(&self) -> Option<i8> {
-        self.value().as_i64().and_then(|raw| i8::try_from(raw).ok())
+        self.value()
+            .as_integer()
+            .and_then(|raw| i8::try_from(raw).ok())
     }
 
     fn as_u8(&self) -> Option<u8> {
-        self.value().as_i64().and_then(|raw| u8::try_from(raw).ok())
+        self.value()
+            .as_integer()
+            .and_then(|raw| u8::try_from(raw).ok())
     }
 
     fn parse_to<T: FromStr>(&self) -> Option<T> {

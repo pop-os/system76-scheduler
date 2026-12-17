@@ -4,7 +4,7 @@
 use crate::Event;
 use serde_repr::{Deserialize_repr, Serialize_repr};
 use tokio::sync::mpsc::Sender;
-use zvariant::{OwnedValue, Type, Value};
+use zbus::{OwnedVariant, Type, Variant};
 
 #[derive(
     Copy,
@@ -15,8 +15,8 @@ use zvariant::{OwnedValue, Type, Value};
     Hash,
     Deserialize_repr,
     Serialize_repr,
-    Value,
-    OwnedValue,
+    Variant,
+    OwnedVariant,
     Type,
 )]
 #[repr(u8)]
@@ -33,16 +33,16 @@ pub(crate) struct Server {
     pub tx: Sender<Event>,
 }
 
-#[dbus_proxy(
+#[zbus::proxy(
     default_service = "com.system76.Scheduler",
     interface = "com.system76.Scheduler",
     default_path = "/com/system76/Scheduler"
 )]
 pub trait Client {
-    #[dbus_proxy(property)]
+    #[zbus(property)]
     fn cpu_mode(&self) -> zbus::fdo::Result<CpuMode>;
 
-    #[dbus_proxy(property)]
+    #[zbus(property)]
     fn cpu_profile(&self) -> zbus::fdo::Result<String>;
 
     fn reload_configuration(&self) -> zbus::fdo::Result<()>;
@@ -55,14 +55,14 @@ pub trait Client {
     fn set_foreground_process(&mut self, pid: u32) -> zbus::fdo::Result<()>;
 }
 
-#[dbus_interface(name = "com.system76.Scheduler")]
+#[zbus::interface(name = "com.system76.Scheduler")]
 impl Server {
-    #[dbus_interface(property)]
+    #[zbus(property)]
     fn cpu_mode(&self) -> CpuMode {
         self.cpu_mode
     }
 
-    #[dbus_interface(property)]
+    #[zbus(property)]
     fn cpu_profile(&self) -> &str {
         &self.cpu_profile
     }
@@ -100,11 +100,12 @@ impl Server {
 
 pub(crate) async fn interface_handle(
     connection: &zbus::Connection,
-) -> Option<zbus::InterfaceRef<Server>> {
-    let interface_result = connection
-        .object_server()
-        .interface::<_, Server>("/com/system76/Scheduler")
-        .await;
+) -> Option<zbus::object_server::InterfaceRef<Server>> {
+    let interface_result: Result<zbus::object_server::InterfaceRef<Server>, zbus::Error> =
+        connection
+            .object_server()
+            .interface::<_, Server>("/com/system76/Scheduler")
+            .await;
 
     let iface_handle = match interface_result {
         Ok(iface_handler) => iface_handler,

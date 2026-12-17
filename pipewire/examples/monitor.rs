@@ -1,4 +1,5 @@
-use std::os::unix::{net::UnixStream, prelude::OwnedFd};
+use std::os::unix::net::UnixStream;
+use std::os::unix::prelude::OwnedFd;
 
 use system76_scheduler_pipewire::processes_from_socket;
 

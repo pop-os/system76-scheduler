@@ -7,7 +7,8 @@ use crate::process::{self, Process};
 use crate::utils::Buffer;
 use qcell::{LCell, LCellOwner};
 use std::collections::BTreeMap;
-use std::{os::unix::prelude::OsStrExt, sync::Arc};
+use std::os::unix::prelude::OsStrExt;
+use std::sync::Arc;
 use system76_scheduler_config::scheduler::Condition;
 
 pub struct Service<'owner> {
@@ -77,16 +78,16 @@ impl<'owner> Service<'owner> {
 
             // True when all conditions for a profile are met by a process.
             let condition_met = |condition: &Condition| {
-                if let Some(ref cgroup) = condition.cgroup {
-                    if !cgroup.matches(&process.cgroup) {
-                        return false;
-                    }
+                if let Some(ref cgroup) = condition.cgroup
+                    && !cgroup.matches(&process.cgroup)
+                {
+                    return false;
                 }
 
-                if let Some(ref name) = condition.name {
-                    if !name.matches(&process.name) {
-                        return false;
-                    }
+                if let Some(ref name) = condition.name
+                    && !name.matches(&process.name)
+                {
+                    return false;
                 }
 
                 if !condition.parent.is_empty() {
@@ -177,11 +178,11 @@ impl<'owner> Service<'owner> {
         for pid in tasks.drain(..) {
             if self.process_map.get_pid(pid).is_none() {
                 let Some(parent_pid) = process::parent_id(buffer, pid) else {
-                    continue
+                    continue;
                 };
 
                 let Some(cmdline) = process::cmdline(buffer, pid) else {
-                    continue
+                    continue;
                 };
 
                 let name = process::name(&cmdline).to_owned();
@@ -257,11 +258,11 @@ impl<'owner> Service<'owner> {
 
         let profile = match process.assigned_priority.as_ref() {
             Priority::Assignable => {
-                if let Some(ref profile) = self.config.process_scheduler.pipewire {
-                    if self.process_is_pipewire_assigned(process) {
-                        crate::priority::set(buffer, process.id, profile);
-                        return;
-                    }
+                if let Some(ref profile) = self.config.process_scheduler.pipewire
+                    && self.process_is_pipewire_assigned(process)
+                {
+                    crate::priority::set(buffer, process.id, profile);
+                    return;
                 }
 
                 if let (Some(assignments), Some(foreground)) =
@@ -417,26 +418,30 @@ impl<'owner> Service<'owner> {
             .exceptions_conditions
         {
             // Checks if the process descends from an excepted parent process.
-            if let Some(condition) = &condition.descends {
-                if !condition.matches(&process.forked_name) {
-                    let ancestry_match = process.ancestors(&self.owner).any(|parent| {
-                        let parent = parent.ro(&self.owner);
-                        condition.matches(&parent.name) || condition.matches(&parent.forked_name)
-                    });
+            if let Some(condition) = &condition.descends
+                && !condition.matches(&process.forked_name)
+            {
+                let ancestry_match = process.ancestors(&self.owner).any(|parent| {
+                    let parent = parent.ro(&self.owner);
+                    condition.matches(&parent.name) || condition.matches(&parent.forked_name)
+                });
 
-                    if !ancestry_match {
-                        continue;
-                    }
+                if !ancestry_match {
+                    continue;
                 }
             }
 
             // Checks if a process has a direct parent of the same name.
             if !condition.parent.is_empty() {
-                let parent_match = condition.parent.iter().any(|condition| {
-                    process.parent().map_or(false, |parent| {
-                        let parent = parent.ro(&self.owner);
-                        condition.matches(&parent.name) || condition.matches(&parent.forked_name)
-                    })
+                let parent_match = !condition.parent.iter().all(|condition| {
+                    !process.parent().map_or_else(
+                        || false,
+                        |parent| {
+                            let parent = parent.ro(&self.owner);
+                            condition.matches(&parent.name)
+                                || condition.matches(&parent.forked_name)
+                        },
+                    )
                 });
 
                 if !parent_match {
@@ -504,10 +509,10 @@ impl<'owner> Service<'owner> {
         }
 
         for (pid, ppid) in parents {
-            if let Some(process) = self.process_map.get_pid(pid) {
-                if let Some(parent) = self.process_map.get_pid(ppid) {
-                    process.rw(&mut self.owner).parent = Some(Arc::downgrade(parent));
-                }
+            if let Some(process) = self.process_map.get_pid(pid)
+                && let Some(parent) = self.process_map.get_pid(ppid)
+            {
+                process.rw(&mut self.owner).parent = Some(Arc::downgrade(parent));
             }
         }
 
@@ -605,7 +610,11 @@ impl<'owner> Service<'owner> {
     ///
     /// Assigns the background or foreground process priority, if that feature is enabled.
     pub fn remove_pipewire_process(&mut self, buffer: &mut Buffer, process_id: u32) {
-        let Some(index) = self.pipewire_processes.iter().position(|pid| *pid == process_id) else {
+        let Some(index) = self
+            .pipewire_processes
+            .iter()
+            .position(|pid| *pid == process_id)
+        else {
             return;
         };
 
@@ -618,16 +627,16 @@ impl<'owner> Service<'owner> {
                 process.pipewire_ancestor = None;
                 let process = process_cell.ro(&self.owner);
 
-                if let Some(ref assignments) = self.config.process_scheduler.foreground {
-                    if let Priority::Assignable = self.process_assignment(process.id) {
-                        let profile = if self.foreground_processes.contains(&process.id) {
-                            &assignments.foreground
-                        } else {
-                            &assignments.background
-                        };
+                if let Some(ref assignments) = self.config.process_scheduler.foreground
+                    && let Priority::Assignable = self.process_assignment(process.id)
+                {
+                    let profile = if self.foreground_processes.contains(&process.id) {
+                        &assignments.foreground
+                    } else {
+                        &assignments.background
+                    };
 
-                        crate::priority::set(buffer, process.id, profile);
-                    }
+                    crate::priority::set(buffer, process.id, profile);
                 }
             }
         }

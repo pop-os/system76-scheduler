@@ -1,13 +1,13 @@
 use crate::Event;
-use std::{
-    collections::BTreeSet,
-    io::Write,
-    os::unix::{net::UnixStream, prelude::OwnedFd},
-    path::PathBuf,
-    time::Duration,
-};
-use system76_scheduler_pipewire::{processes_from_socket, ProcessEvent};
-use tokio::{io::AsyncBufReadExt, sync::mpsc::Sender};
+use std::collections::BTreeSet;
+use std::io::Write;
+use std::os::unix::net::UnixStream;
+use std::os::unix::prelude::OwnedFd;
+use std::path::PathBuf;
+use std::time::Duration;
+use system76_scheduler_pipewire::{ProcessEvent, processes_from_socket};
+use tokio::io::AsyncBufReadExt;
+use tokio::sync::mpsc::Sender;
 
 pub async fn main() -> anyhow::Result<()> {
     pipewire::init();
@@ -72,19 +72,19 @@ async fn pipewire_service(tx: Sender<ProcessEvent>) {
         while let Some(event) = pw_rx.recv().await {
             match event {
                 SocketEvent::Add(socket) => {
-                    if !active_sessions.contains(&socket) {
-                        if let Ok(stream) = UnixStream::connect(&socket) {
-                            active_sessions.insert(socket.clone());
-                            let tx = tx.clone();
-                            let pw_tx = pw_tx.clone();
-                            std::thread::spawn(move || {
-                                processes_from_socket(OwnedFd::from(stream), move |event| {
-                                    let _res = tx.blocking_send(event);
-                                });
-
-                                let _res = pw_tx.blocking_send(SocketEvent::Remove(socket));
+                    if !active_sessions.contains(&socket)
+                        && let Ok(stream) = UnixStream::connect(&socket)
+                    {
+                        active_sessions.insert(socket.clone());
+                        let tx = tx.clone();
+                        let pw_tx = pw_tx.clone();
+                        std::thread::spawn(move || {
+                            processes_from_socket(OwnedFd::from(stream), move |event| {
+                                let _res = tx.blocking_send(event);
                             });
-                        }
+
+                            let _res = pw_tx.blocking_send(SocketEvent::Remove(socket));
+                        });
                     }
                 }
                 SocketEvent::Remove(socket) => {
@@ -109,7 +109,10 @@ pub(crate) async fn monitor(tx: Sender<Event>) {
 
         let exe_link_target = std::fs::read_link("/proc/self/exe");
         let Ok(exe) = exe_link_target else {
-            tracing::error!("failed to determine the daemon exe name: {:?}", exe_link_target.err());
+            tracing::error!(
+                "failed to determine the daemon exe name: {:?}",
+                exe_link_target.err()
+            );
             break;
         };
 

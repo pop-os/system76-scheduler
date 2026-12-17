@@ -7,18 +7,14 @@
 
 use bstr::BStr;
 use pipewire as pw;
-use pw::{
-    node::{Node, NodeInfoRef},
-    proxy::ProxyT,
-};
-use std::{
-    cell::RefCell,
-    collections::{BTreeMap, HashMap},
-    io,
-    os::unix::prelude::OwnedFd,
-    rc::Rc,
-    time::Duration,
-};
+use pw::node::{Node, NodeInfoRef};
+use pw::proxy::ProxyT;
+use std::cell::RefCell;
+use std::collections::{BTreeMap, HashMap};
+use std::io;
+use std::os::unix::prelude::OwnedFd;
+use std::rc::Rc;
+use std::time::Duration;
 
 /// Node event
 #[derive(Debug)]
